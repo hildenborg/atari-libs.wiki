@@ -200,7 +200,7 @@ none
 #### Description:
 Will define a typedef in beginning of header file.  
 ex:  
-`&lt;typedef typename="fix31" type="int32_t" /&gt;`
+`<typedef typename="fix31" type="int32_t" />`
 Becomes:  
 `"typedef int32_t fix31;"`
 #### Parent:
@@ -336,9 +336,9 @@ Some functions pushes fixed values to stack that are not part of function argume
 In that case, the value attribute can be used.  
 ex:  
 ```
-&lt;arg name="mupp" type="int16_t"/&gt;
-&lt;arg value="0" type="int16_t"/&gt;
-&lt;arg name="drutt" type="int16_t"/&gt;
+<arg name="mupp" type="int16_t"/>
+<arg value="0" type="int16_t"/>
+<arg name="drutt" type="int16_t"/>
 ```
 Example above will push "drutt", "0", "mupp" to stack in that order.  
   
@@ -360,27 +360,27 @@ If no src or dst is specified, then the argument is not stored, but can be used 
 Attributes words and longs can use arg names and/or formulas.  
 ex:  
 ```
-&lt;arg name="count" type="int16_t"/&gt;
-&lt;arg name="mupp" dst="intin" words="count" type="int16_t*"/&gt;
+<arg name="count" type="int16_t"/>
+<arg name="mupp" dst="intin" words="count" type="int16_t*"/>
 ```
 ex:  
 ```
-&lt;arg name="xcount" dst="intin" idx="0" type="int16_t"/&gt;
-&lt;arg name="ycount" dst="intin" idx="1" type="int16_t"/&gt;
-&lt;arg name="mupp" dst="ptsin" longs="xcount*ycount*3" type="int32_t*"/&gt;
+<arg name="xcount" dst="intin" idx="0" type="int16_t"/>
+<arg name="ycount" dst="intin" idx="1" type="int16_t"/>
+<arg name="mupp" dst="ptsin" longs="xcount*ycount*3" type="int32_t*"/>
 ```
 Attribute words can be set to "strlen" if dst type is "int8_t*". There are never data added after strings in the same array. The length is stored locally in C code as "_str_len" and can be used in following args words or longs attributes.  
 Attributes words and longs can be set to "all" if src, to copy all.  
 Attribute test is a code string that if true enables the use of the argument in the generated C code.  
 ex:  
 ```
-&lt;arg name="flag" type="int16_t"/&gt;
-&lt;arg name="mupp" dst="intin" words="10" test="flag != 0" type="int16_t*"/&gt;
+<arg name="flag" type="int16_t"/>
+<arg name="mupp" dst="intin" words="10" test="flag != 0" type="int16_t*"/>
 ```
 If longs is 0 and dst, then the argument istelf is stored, useful for storing pointers.  
 ex:  
 ```
-&lt;arg name="src" dst="contrl" idx="7" longs="0" type="MFDB*"/&gt;
+<arg name="src" dst="contrl" idx="7" longs="0" type="MFDB*"/>
 ```
 Example above stores the pointer "src" in words 7,8 in contrl.  
 #### Parent:
@@ -420,10 +420,10 @@ A pointer argument in a function may need to split the data between several src 
 This can be solved using the &lt;sequence&gt; tag.  
 ex:  
 ```
-&lt;arg name="mupp" type="int16_t*"&gt;
-	&lt;sequence dst="intin" words="10"/&gt;
-	&lt;sequence dst="ptsin" longs="5"/&gt;
-&lt;/arg&gt;
+<arg name="mupp" type="int16_t*">
+	<sequence dst="intin" words="10"/>
+	<sequence dst="ptsin" longs="5"/>
+</arg>
 ```
 Example above will store 10 words in intin, and then continue and store 5 long words in ptsin.  
 So "mupp" should point to 10 words + 5 long words.  
