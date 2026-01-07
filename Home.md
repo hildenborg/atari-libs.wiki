@@ -21,7 +21,7 @@ This document describes how the xml files is constructed.
 	<defines category="">
 		<define name="" value="">
 	<functions grpid="" category="">
-		<function id="" subid="" name="" onlyheader="">
+		<function id="" subid="" name="" onlyheader="" threaded="">
 			<arg name="" type="" src="" dst="" idx="" longs="" words="" test="">
 				<sequence src="" dst="" idx="" longs="" words="">
 			<return type="" src="" idx="">
@@ -273,6 +273,7 @@ Will also create a c source code file for making the system call.
 * id: Function call id
 * subid: Optional subfunction call id. Only used for a few VDI functions.
 * onlyheader: If existing and not empty, then only header declaration will be generated, no code.
+* threaded: If existing and not empty, then a thread safe version will also be created.
 #### Optional children:
 When root is &lt;tos&gt; or &lt;aes&gt; or &lt;vdi&gt;:  
 * &lt;arg&gt;
