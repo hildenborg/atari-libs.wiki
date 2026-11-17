@@ -104,7 +104,7 @@ This describes how the xml files for each API is constructed.
 		<function id="" subid="" name="" onlyheader="" threaded="">
 			<arg name="" type="" src="" dst="" idx="" longs="" words="" value="" nullchk="" estimate="">
 				<sequence src="" dst="" idx="" longs="" words="">
-			<return type="" src="" idx="" value="" code="">
+			<return type="" src="" idx="" value="" code="" longs="">
 			<reserve src="" dst="" longs="" words="" count="">
 	<targets>
 		<target name="">
@@ -139,7 +139,7 @@ This describes how the xml files for each API is constructed.
 	<function id="" name="">
 		<arg name="" type="" src="" dst="" idx="" longs="" words="" nullchk="" estimate="">
 			<sequence src="" dst="" idx="" longs="" words="">
-		<return type="" src="" idx="" code="">
+		<return type="" src="" idx="" code="" longs="">
 		<reserve src="" dst="" longs="" words="">
 ```
 
@@ -360,7 +360,7 @@ When root is &lt;tos&gt; or &lt;aes&gt; or &lt;vdi&gt;:
 * &lt;arg&gt;
 * &lt;return&gt;
 
-When root is &lt;vdi&gt;:  
+When root is &lt;aes&gt; or &lt;vdi&gt;:  
 * &lt;reserve&gt;
 
 ---
@@ -378,7 +378,7 @@ When root is &lt;tos&gt; or &lt;aes&gt; or &lt;vdi&gt;:
 * &lt;arg&gt;
 * &lt;return&gt;
 
-When root is &lt;vdi&gt;:  
+When root is &lt;aes&gt; or &lt;vdi&gt;:  
 * &lt;reserve&gt;
 
 ---
@@ -542,6 +542,7 @@ When root is &lt;vdi&gt; and parent tag is not &lt;callback&gt;:
 * src: array name
 * idx: position in array.
 * code: C code to insert in return statement.
+* longs: Set to 1 to return a 32bit type, or 0 to return a pointer and not the value the pointer pints at.
 
 When root is &lt;aes&gt; and parent tag is not &lt;callback&gt;:
 * src: array name
