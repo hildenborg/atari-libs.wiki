@@ -7,7 +7,6 @@ This document describes how the xml files is constructed.
 <tos>
 <aes>
 <vdi>
-<line_a>
 	<include name="">
 	<structs>
 		<typedef typename="" type="">
@@ -22,10 +21,10 @@ This document describes how the xml files is constructed.
 		<define name="" value="">
 	<functions grpid="" category="">
 		<function id="" subid="" name="" onlyheader="" threaded="">
-			<arg name="" type="" src="" dst="" idx="" longs="" words="" test="">
+			<arg name="" type="" src="" dst="" idx="" longs="" words="" value="" nullchk="">
 				<sequence src="" dst="" idx="" longs="" words="">
-			<return type="" src="" idx="">
-			<reserve dst=""  longs="" words="">
+			<return type="" src="" idx="" value="" code="">
+			<reserve src="" dst="" longs="" words="" count="">
 	<targets>
 		<target name="">
 			<renames>
@@ -49,17 +48,18 @@ This document describes how the xml files is constructed.
 ### When root is &lt;aes&gt;:
 ```
 	<function id="" name="">
-		<arg name="" type="" src="" dst="">
-		<return type="">
+		<arg name="" type="" src="" dst="" value="" nullchk="">
+		<return type="" src="" value="">
+		<reserve dst="" count="">
 ```
 
 ### When root is &lt;vdi&gt;:
 ```
 	<function id="" name="">
-		<arg name="" type="" src="" dst="" idx="" longs="" words="" test="">
+		<arg name="" type="" src="" dst="" idx="" longs="" words="" nullchk="">
 			<sequence src="" dst="" idx="" longs="" words="">
-		<return type="" src="" idx="">
-		<reserve dst=""  longs="" words="">
+		<return type="" src="" idx="" code="">
+		<reserve src="" dst="" longs="" words="">
 ```
 
 ## Tag documentation:
@@ -346,18 +346,18 @@ Example above will push "drutt", "0", "mupp" to stack in that order.
 When root is &lt;aes&gt;:  
 Valid attributes: name, type, src and dst.  
 Attribute src and dst can be used at the same time, and in that case type must be a pointer.  
-Attribute dst must be "intin" or "addrin". "addrin" must be pointer.  
+Attribute dst must be "intin" or "addrin". "addrin" must be pointer or callback.  
 Attribute src must be "intout" or "addrout". "addrout" must be pointer.  
 Note: idx is automatically calculated to the order of the arguments and src/dst usage.  
   
 When root is &lt;vdi&gt;:  
-Valid attributes: name, type, src, dst, idx, words, longs and test.  
+Valid attributes: name, type, src, dst, idx, words and longs.  
 If no idx attribute is set, then it is automatically set and increased depending on src/dst.  
 If no words or longs is set, then default value is words="1"  
 For ptsin, reserved memory is automatically set to even depending on idx.  
 Attribute dst must be "contrl", "intin" or "ptsin".  
 Attribute src must be "contrl", "intout" or "ptsout".  
-If no src or dst is specified, then the argument is not stored, but can be used in "words", "longs" or "test".  
+If no src or dst is specified, then the argument is not stored, but can be used in "words" or "longs".  
 Attributes words and longs can use arg names and/or formulas.  
 ex:  
 ```
@@ -372,12 +372,6 @@ ex:
 ```
 Attribute words can be set to "strlen" if dst type is "int8_t*". There are never data added after strings in the same array. The length is stored locally in C code as "_str_len" and can be used in following args words or longs attributes.  
 Attributes words and longs can be set to "all" if src, to copy all.  
-Attribute test is a code string that if true enables the use of the argument in the generated C code.  
-ex:  
-```
-<arg name="flag" type="int16_t"/>
-<arg name="mupp" dst="intin" words="10" test="flag != 0" type="int16_t*"/>
-```
 If longs is 0 and dst, then the argument istelf is stored, useful for storing pointers.  
 ex:  
 ```
@@ -385,12 +379,11 @@ ex:
 ```
 Example above stores the pointer "src" in words 7,8 in contrl.  
 #### Parent:
-* &lt;extfunc&gt;
 * &lt;function&gt;
 * &lt;override&gt;
 * &lt;callback&gt;
 #### Attributes:
-When root is &lt;tos&gt; or &lt;aes&gt; or &lt;vdi&gt; or parent is &lt;extfunc&gt;:  
+When root is &lt;tos&gt; or &lt;aes&gt; or &lt;vdi&gt;:  
 * name: Name of argument
 * type: Type for argument
   
@@ -400,15 +393,16 @@ When root is &lt;tos&gt;:
 When root is &lt;aes&gt; or &lt;vdi&gt;:  
 * src: Array name for source (only valid if type is pointer)
 * dst: Array name for destination.
-  
+* value: A value that will be set for the destination. Usually used for sub-id.
+* nullchk: A value of one here will force a null check on a pointer before it is used.
+
 When root is &lt;vdi&gt;:  
 * value: Insert specific value. Attribute dst is required.
 * idx: Word index for array start.
 * words: Array to copy is words long.
 * longs: Array to copy is long words long.
-* test: C code to insert into if statement, that if evaluated to true will use the argument. (not available for callback)
 #### Optional children:
-When root is &lt;vdi&gt; and parent is not &lt;callback&gt; or &lt;extfunc&gt;:    
+When root is &lt;vdi&gt; and parent is not &lt;callback&gt;:    
 * &lt;sequence&gt;
 
 ---
@@ -451,14 +445,13 @@ Return value is taken from register D0.
 If attribute type "noreturn", the function is not expected to return.  
   
 When root is &lt;aes&gt;:  
-Only attribute type is used, and is limited to "void" or "int16_t".  
-Return value is taken from intout[0].  
+Return value is taken from intout[0] unless attribute src says otherwise.  
   
 When root is &lt;vdi&gt;:  
 Attribute src names the array to use and idx is the word index in that array.  
+Attribute type is limited to "void" or "int16_t".  
 If attribute code is used, then src and idx is discarded.  
 #### Parent:
-* &lt;extfunc&gt;
 * &lt;function&gt;
 * &lt;override&gt;
 * &lt;callback&gt;
@@ -466,17 +459,21 @@ If attribute code is used, then src and idx is discarded.
 When root is &lt;tos&gt; or &lt;aes&gt; or &lt;vdi&gt;:
 * type: Type for return
   
-When root is &lt;vdi&gt; and parent tag is not &lt;callback&gt; or &lt;extfunc&gt;:
+When root is &lt;vdi&gt; and parent tag is not &lt;callback&gt;:
 * src: array name
 * idx: position in array.
 * code: C code to insert in return statement.
+
+When root is &lt;aes&gt; and parent tag is not &lt;callback&gt;:
+* src: array name
+* value: constant return value
 #### Optional children:
 None
 
 ---
 ### &lt;reserve&gt;
 #### Description:
-Only when root is &lt;vdi&gt;.  
+Only used when root is &lt;aes&gt; or &lt;vdi&gt;.  
 Reserves memory in a specified array. Only used for some VDI functions.  
 The parts of the reserved memory that isn't set by arguments, is cleared to 0.  
 This is for example used when the function args set some random positions in an array, and leave some unset.
@@ -484,7 +481,14 @@ This is for example used when the function args set some random positions in an 
 * &lt;function&gt;
 * &lt;override&gt;
 #### Attributes:
+
+When root is &lt;aes&gt; and parent tag is not &lt;callback&gt;:
+* dst: Name of array. Must be intout.
+* count: Length in words to reserve
+
+When root is &lt;vdi&gt; and parent tag is not &lt;callback&gt;:
 * dst: Name of array
+* src: Name of array. This is rarely used, and is used to cover undocumented use of arrays.
 * words: Length in words to reserve
 * longs: Length in long words to reserve
 #### Optional children:
@@ -504,7 +508,9 @@ Valid types:
 * [CALLBACKNAME]
 * void
 Any type can be suffixed by one or multiple "*".  
+In special cases, types can be prefixed by "*".  
 Any type beginning with "c" (lower case), will be prefixed with "const".  
 &lt;member&gt; types can be suffixed by "[num]" to define an array.  
 &lt;member&gt; types can be suffixed by ":num" to define a bitfield.  
+Types can also be defined in other xml and header files and included.  
 	
