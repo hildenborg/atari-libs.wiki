@@ -15,6 +15,13 @@ This describes the global xml file that is used to define global types for the A
 ## Tag documentation:
 
 ---
+### &lt;global&gt;
+#### Description:
+Root.
+#### Parent:
+none
+
+---
 ### &lt;target&gt;
 #### Description:
 Contains the global settings for how to handle the API XML files for a named compiler or toolchain.
@@ -95,7 +102,7 @@ This describes how the xml files for each API is constructed.
 		<define name="" value="">
 	<functions grpid="" category="">
 		<function id="" subid="" name="" onlyheader="" threaded="">
-			<arg name="" type="" src="" dst="" idx="" longs="" words="" value="" nullchk="">
+			<arg name="" type="" src="" dst="" idx="" longs="" words="" value="" nullchk="" estimate="">
 				<sequence src="" dst="" idx="" longs="" words="">
 			<return type="" src="" idx="" value="" code="">
 			<reserve src="" dst="" longs="" words="" count="">
@@ -130,7 +137,7 @@ This describes how the xml files for each API is constructed.
 ### When root is &lt;vdi&gt;:
 ```
 	<function id="" name="">
-		<arg name="" type="" src="" dst="" idx="" longs="" words="" nullchk="">
+		<arg name="" type="" src="" dst="" idx="" longs="" words="" nullchk="" estimate="">
 			<sequence src="" dst="" idx="" longs="" words="">
 		<return type="" src="" idx="" code="">
 		<reserve src="" dst="" longs="" words="">
@@ -418,14 +425,14 @@ ex:
 Example above will push "drutt", "0", "mupp" to stack in that order.  
   
 When root is &lt;aes&gt;:  
-Valid attributes: name, type, src and dst.  
+Valid attributes: name, type, src, dst, value and nullchk.  
 Attribute src and dst can be used at the same time, and in that case type must be a pointer.  
 Attribute dst must be "intin" or "addrin". "addrin" must be pointer or callback.  
 Attribute src must be "intout" or "addrout". "addrout" must be pointer.  
 Note: idx is automatically calculated to the order of the arguments and src/dst usage.  
   
 When root is &lt;vdi&gt;:  
-Valid attributes: name, type, src, dst, idx, words and longs.  
+Valid attributes: name, type, src, dst, idx, words, longs and estimate.  
 If no idx attribute is set, then it is automatically set and increased depending on src/dst.  
 If no words or longs is set, then default value is words="1"  
 For ptsin, reserved memory is automatically set to even depending on idx.  
@@ -471,10 +478,10 @@ When root is &lt;aes&gt; or &lt;vdi&gt;:
 * nullchk: A value of one here will force a null check on a pointer before it is used.
 
 When root is &lt;vdi&gt;:  
-* value: Insert specific value. Attribute dst is required.
 * idx: Word index for array start.
 * words: Array to copy is words long.
 * longs: Array to copy is long words long.
+* estimate: When the words or longs attributes are unknown until runtime, estimate will be used for compile time reserve of memory.
 #### Optional children:
 When root is &lt;vdi&gt; and parent is not &lt;callback&gt;:    
 * &lt;sequence&gt;
@@ -522,8 +529,6 @@ When root is &lt;aes&gt;:
 Return value is taken from intout[0] unless attribute src says otherwise.  
   
 When root is &lt;vdi&gt;:  
-Attribute src names the array to use and idx is the word index in that array.  
-Attribute type is limited to "void" or "int16_t".  
 If attribute code is used, then src and idx is discarded.  
 #### Parent:
 * &lt;function&gt;
@@ -548,7 +553,7 @@ None
 ### &lt;reserve&gt;
 #### Description:
 Only used when root is &lt;aes&gt; or &lt;vdi&gt;.  
-Reserves memory in a specified array. Only used for some VDI functions.  
+Reserves memory in a specified array.  
 The parts of the reserved memory that isn't set by arguments, is cleared to 0.  
 This is for example used when the function args set some random positions in an array, and leave some unset.
 #### Parent:
@@ -556,11 +561,11 @@ This is for example used when the function args set some random positions in an 
 * &lt;override&gt;
 #### Attributes:
 
-When root is &lt;aes&gt; and parent tag is not &lt;callback&gt;:
+When root is &lt;aes&gt;:
 * dst: Name of array. Must be intout.
 * count: Length in words to reserve
 
-When root is &lt;vdi&gt; and parent tag is not &lt;callback&gt;:
+When root is &lt;vdi&gt;:
 * dst: Name of array
 * src: Name of array. This is rarely used, and is used to cover undocumented use of arrays.
 * words: Length in words to reserve
