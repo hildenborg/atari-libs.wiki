@@ -1,6 +1,80 @@
+# Global XML file:
+This describes the global xml file that is used to define global types for the API files and settings that can be used by the python generators.  
 
-# XML files:
-This document describes how the xml files is constructed.
+## Hierarchy and attributes:
+```
+<global>
+	<target name="">
+		<types>
+			<type name="" use=""/>
+		<settings>
+			<set name="" value=""/>
+	</target>
+```
+
+## Tag documentation:
+
+---
+### &lt;target&gt;
+#### Description:
+Contains the global settings for how to handle the API XML files for a named compiler or toolchain.
+#### Parent:
+* &lt;global&gt;
+#### Attributes:
+* name: Name of compiler or toolchain this tag should be used for.
+#### Mandatory children:
+* &lt;types&gt;
+#### Optional children:
+* &lt;settings&gt;
+
+---
+### &lt;types&gt;
+#### Description:
+Container of &lt;type&gt; 
+#### Parent:
+* &lt;target&gt;
+#### Attributes:
+none
+#### Mandatory children:
+* &lt;type&gt;
+
+---
+### &lt;settings&gt;
+#### Description:
+Container of &lt;set&gt; 
+#### Parent:
+* &lt;target&gt;
+#### Attributes:
+none
+#### Optional children:
+* &lt;set&gt;
+
+---
+### &lt;type&gt;
+#### Description:
+Defines a types to be used in the API XML files. 
+#### Parent:
+* &lt;types&gt;
+#### Attributes:
+* name: Name of a type to be defined. Example: "void", "uint32_t" etc.
+* use: The type that the compiler will use for the named type. Example: "unsigned int" etc.
+#### Optional children:
+none
+
+---
+### &lt;set&gt;
+#### Description:
+Defines a setting that can be used by the python generators. 
+#### Parent:
+* &lt;settings&gt;
+#### Attributes:
+* name: Name for a setting.
+* value: Value for a setting.
+#### Optional children:
+none
+
+# API XML files:
+This describes how the xml files for each API is constructed.
 
 ## Hierarchy and attributes:
 ```
@@ -513,4 +587,6 @@ Any type beginning with "c" (lower case), will be prefixed with "const".
 &lt;member&gt; types can be suffixed by "[num]" to define an array.  
 &lt;member&gt; types can be suffixed by ":num" to define a bitfield.  
 Types can also be defined in other xml and header files and included.  
+Standard types like "int8_t" should be defined in "global.xml".  
+
 	
